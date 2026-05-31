@@ -1,0 +1,179 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Sorting Visualizer Ultra</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: 'Segoe UI', sans-serif;
+  background: linear-gradient(135deg, #141e30, #243b55);
+  color: white;
+  text-align: center;
+}
+
+h1 {
+  margin-top: 20px;
+}
+
+/* CONTROLS UI */
+.controls {
+  margin: 15px;
+}
+
+button, select {
+  padding: 10px 15px;
+  margin: 5px;
+  border: none;
+  border-radius: 6px;
+  background: #00e5ff;
+  color: black;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #00bcd4;
+}
+
+/* BARS */
+#container {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  height: 350px;
+  margin: 20px;
+}
+
+.bar {
+  width: 12px;
+  margin: 2px;
+  background: linear-gradient(to top, #00ffcc, #00e5ff);
+  border-radius: 4px;
+  transition: transform 0.3s, background 0.2s;
+}
+
+/* COLORS */
+.active { background: #ff5252 !important; }
+.sorted { background: #69f0ae !important; }
+
+.slider {
+  width: 150px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Sorting Visualizer Ultra</h1>
+
+<div class="controls">
+  <button onclick="generateBars()">Generate</button>
+
+  <select id="algo">
+    <option value="bubble">Bubble Sort</option>
+  </select>
+
+  <button onclick="startSort()">Sort</button>
+
+  <br><br>
+
+  Speed:
+  <input type="range" min="20" max="300" value="100" id="speed" class="slider">
+</div>
+
+<div id="container"></div>
+
+<script>
+let container = document.getElementById("container");
+
+/* GENERATE */
+function generateBars() {
+  container.innerHTML = "";
+  for (let i = 0; i < 30; i++) {
+    let bar = document.createElement("div");
+    bar.classList.add("bar");
+    bar.style.height = Math.floor(Math.random() * 250 + 20) + "px";
+    container.appendChild(bar);
+  }
+}
+
+/* SPEED */
+function sleep() {
+  let speed = document.getElementById("speed").value;
+  return new Promise(res => setTimeout(res, speed));
+}
+
+/* REAL SWAP */
+async function swap(el1, el2) {
+  const rect1 = el1.getBoundingClientRect();
+  const rect2 = el2.getBoundingClientRect();
+  const dx = rect2.left - rect1.left;
+
+  el1.style.transform = `translateX(${dx}px)`;
+  el2.style.transform = `translateX(${-dx}px)`;
+
+  await sleep();
+
+  el1.style.transform = "";
+  el2.style.transform = "";
+
+  const parent = el1.parentNode;
+  const sibling = el2.nextSibling;
+
+  parent.insertBefore(el2, el1);
+  parent.insertBefore(el1, sibling);
+}
+
+/* START SORT */
+async function startSort() {
+  let algo = document.getElementById("algo").value;
+
+  if (algo === "bubble") await bubbleSort();
+}
+
+/* BUBBLE SORT WITH RETURN */
+async function bubbleSort() {
+  let bars = document.querySelectorAll(".bar");
+
+  for (let i = 0; i < bars.length; i++) {
+    let swapped = false;
+
+    for (let j = 0; j < bars.length - i - 1; j++) {
+
+      bars = document.querySelectorAll(".bar");
+
+      let b1 = bars[j];
+      let b2 = bars[j + 1];
+
+      b1.classList.add("active");
+      b2.classList.add("active");
+
+      await sleep();
+
+      if (parseInt(b1.style.height) > parseInt(b2.style.height)) {
+        await swap(b1, b2);
+        swapped = true;
+      }
+
+      b1.classList.remove("active");
+      b2.classList.remove("active");
+    }
+
+    // 🚀 EARLY STOP
+    if (!swapped) {
+      document.querySelectorAll(".bar").forEach(bar => bar.classList.add("sorted"));
+      return;
+    }
+
+    bars[bars.length - i - 1].classList.add("sorted");
+  }
+}
+
+/* INIT */
+generateBars();
+</script>
+
+</body>
+</html>

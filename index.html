@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Smart City Analytics Dashboard</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster/dist/MarkerCluster.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster/dist/MarkerCluster.Default.css" />
+</head>
+<body>
+  <div id="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M5 20H19V12H16V6H13V12H11V8H8V12H5V20Z" fill="currentColor"/>
+            <path d="M7 14H9V16H7V14Z" fill="white" opacity="0.9"/>
+            <path d="M12 10H14V12H12V10Z" fill="white" opacity="0.9"/>
+            <path d="M15 14H17V16H15V14Z" fill="white" opacity="0.9"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h2>Smart City</h2>
+          <p>Urban operations in one dashboard.</p>
+        </div>
+      </div>
+      <nav>
+        <div class="nav-group">
+          <h3 class="nav-title">Live Views</h3>
+          <button class="active" data-section="dashboard">Dashboard</button>
+          <button data-section="traffic">Traffic</button>
+          <button data-section="floods">Floods</button>
+          <button data-section="crime">Crime</button>
+          <button data-section="weather">Weather</button>
+          <button data-section="population">Population</button>
+        </div>
+        <div class="nav-group">
+          <h3 class="nav-title">Insights</h3>
+          <button data-section="reports">Reports</button>
+          <button data-section="analytics">Analytics</button>
+          <button data-section="mapview">Map View</button>
+          <button data-section="alerts">Alerts</button>
+          <button data-section="global-weather">Global Weather</button>
+        </div>
+      </nav>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="page-intro">
+          <div>
+            <span class="eyebrow">Smart City Intelligence</span>
+            <h1>Urban Operations Hub</h1>
+            <p>Monitor city traffic, climate, safety and infrastructure in a single elegant control center.</p>
+          </div>
+          <div class="top-actions">
+            <button class="refresh-button">Refresh View</button>
+            <span class="status-pill">Live updates</span>
+          </div>
+        </div>
+
+        <div class="metrics">
+          <div class="metric">
+            <span>City traffic</span>
+            <strong id="metric-traffic">--</strong>
+            <small>Current average speed</small>
+          </div>
+          <div class="metric">
+            <span>Weather</span>
+            <strong id="metric-weather">--</strong>
+            <small>Current conditions</small>
+          </div>
+          <div class="metric">
+            <span>Incidents</span>
+            <strong id="metric-crime">--</strong>
+            <small>Active reports</small>
+          </div>
+          <div class="metric">
+            <span>Population</span>
+            <strong id="metric-pop">--</strong>
+            <small>Estimated residents</small>
+          </div>
+        </div>
+      </header>
+      <section class="content">
+        <div class="left-column">
+          <div class="card" id="map-card">
+            <h3>Live City Map</h3>
+            <div class="controls">
+            <label><input type="checkbox" id="toggle-pop" checked /> Population</label>
+            <label><input type="checkbox" id="toggle-incidents" checked /> Incidents</label>
+            <label><input type="checkbox" id="toggle-risk" checked /> Risk Map</label>
+            <label><input type="checkbox" id="toggle-traffic" checked /> Traffic</label>
+          </div>
+            <div id="map" style="height:360px"></div>
+          </div>
+
+          <div class="card" id="crime-card">
+            <div class="card-top">
+              <h3>Incident Clusters</h3>
+              <span class="tag">Live heatmap</span>
+            </div>
+            <canvas id="crime-chart" height="220"></canvas>
+            <div class="card-meta">
+              <div class="meta-item">
+                <span>Top incident</span>
+                <strong id="crime-top-type">--</strong>
+              </div>
+              <div class="meta-item">
+                <span>Cluster score</span>
+                <strong id="crime-clusters">--</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="right-column">
+          <div class="card" id="traffic-card">
+            <div class="controls">
+            <label>Traffic Trend (last 24h)      Time: <select id="time-range"><option value="24">24h</option><option value="72">72h</option><option value="168">7d</option></select></label>
+            </div>
+            <canvas id="traffic-chart" height="200"></canvas>
+          </div>
+
+          <div class="card hidden" id="weather-card">
+            <h3>Weather Summary</h3>
+            <div id="weather-summary" class="summary-panel centered-panel">
+              <div class="large-stat">
+                <span class="stat-label">Now</span>
+                <strong id="weather-temp">--</strong>
+                <span id="weather-cond">--</span>
+              </div>
+              <div class="weather-details">
+                <div><strong>Feels like</strong><span id="weather-feels">--</span></div>
+                <div><strong>Humidity</strong><span id="weather-humidity">--</span></div>
+                <div><strong>Wind</strong><span id="weather-wind">--</span></div>
+                <div><strong>Updated</strong><span id="weather-note">Waiting for data...</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card hidden" id="flood-card">
+            <h3>Flood Sensors</h3>
+            <div id="flood-summary" class="summary-panel">Loading flood sensor data...</div>
+          </div>
+
+          <div class="card" id="population-card">
+            <h3>Population Overview</h3>
+            <div id="population-summary" class="summary-panel centered-panel">
+              <div class="large-stat">
+                <span class="stat-label">Estimated Population</span>
+                <strong id="population-total">--</strong>
+                <span class="stat-note">Real-time population per year</span>
+              </div>
+              <div class="weather-details">
+                <div><strong>Annual growth</strong><span id="population-growth">--</span></div>
+                <div><strong>Trend</strong><span id="population-trend">Stable</span></div>
+              </div>
+            </div>
+            <div class="chart-card">
+              <canvas id="population-chart" height="240"></canvas>
+            </div>
+          </div>
+
+          <div class="card hidden" id="reports-card">
+            <div class="card-top">
+              <h3>Reports</h3>
+              <span class="tag">Quick view</span>
+            </div>
+            <div id="reports-list" class="reports-list"></div>
+            <div id="report-output" class="report-output">Select a report to view live summary.</div>
+          </div>
+
+          <div class="card hidden" id="analytics-card">
+            <div class="card-top">
+              <h3>Analytics</h3>
+              <span class="tag">Performance insight</span>
+            </div>
+            <div class="analytics-summary">
+              <div class="meta-item">
+                <span>Response time</span>
+                <strong id="analytics-response">1.8s</strong>
+              </div>
+              <div class="meta-item">
+                <span>Forecast accuracy</span>
+                <strong id="analytics-accuracy">92%</strong>
+              </div>
+              <div class="meta-item">
+                <span>Alert reduction</span>
+                <strong id="analytics-reduction">14%</strong>
+              </div>
+            </div>
+            <div class="chart-card analytics-chart-card">
+              <canvas id="analytics-chart" height="220"></canvas>
+            </div>
+          </div>
+
+          <div class="card hidden" id="alerts-card">
+            <h3>Alerts</h3>
+            <ul id="alerts-list" class="list"></ul>
+          </div>
+
+          <div class="card hidden" id="global-weather-card">
+            <h3>Global Weather &amp; Clock</h3>
+            <div class="summary-panel" style="margin-top:8px; padding:14px; background:rgba(255,255,255,0.03); border-radius:10px;">
+              <h4 style="margin:0 0 8px; font-size:14px; color:#cbd5e1;">Global City Weather</h4>
+              <div id="global-weather-list" class="weather-list">Loading global weather...</div>
+            </div>
+            <div class="summary-panel" style="margin-top:16px; padding:16px; background:rgba(255,255,255,0.03); border-radius:10px;">
+              <div class="subtle" style="font-size:13px; color:#a8b4c7;">Manila, Philippines</div>
+              <div id="clock-date" style="font-size:14px;margin:8px 0;">--</div>
+              <div id="clock-day" style="font-size:13px;color:#a8b4c7;">--</div>
+              <div id="clock-time" style="font-size:32px;font-weight:700;margin-top:10px;">--</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer class="footer">Built with ❤️ — Smart City Dashboard demo</footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/leaflet.heat/dist/leaflet-heat.js"></script>
+  <script src="https://unpkg.com/leaflet.markercluster/dist/leaflet.markercluster.js"></script>
+
+  <script src="config.js"></script>
+  <script src="mock-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
